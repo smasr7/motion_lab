@@ -46,3 +46,17 @@ In the sample, `_width` (`0.25..0.60`) overlaps with `_radius` (`0.50..0.80`) be
 
 **4. Why does the sample use `AnimatedBuilder` and not `setState` inside an `addListener`? What is rebuilt in each case?**
 Calling `setState` inside `addListener` marks the entire `_StaggeredDemoState` dirty, rebuilding the whole `Scaffold`, `AppBar`, and `FloatingActionButton` on every single frame (60–120 times per second). `AnimatedBuilder` listens to the controller itself and only rebuilds its own small `builder` subtree, leaving the rest of the screen untouched.
+
+## Part 4 · Hero, Material motion and animated lists
+
+**T14.5 AnimatedList vs AnimatedGrid (what changed in the code):**
+Almost nothing. The key type changes to `GlobalKey<AnimatedGridState>`, the widget changes to `AnimatedGrid`, and it needs a `gridDelegate` (two columns with `SliverGridDelegateWithFixedCrossAxisCount`). `insertItem`, `removeItem` and the item builders are used the same way. I also gave the tiles a wider aspect ratio so they look fine in two columns.
+
+**1. Give two Heroes on the same screen the same tag. What error appears, and at what moment?**
+Flutter throws "There are multiple heroes that share the same tag within a subtree." It only shows up when a route transition starts (when you push or pop), not while the screen is just sitting there.
+
+**2. Why does `removeItem` need a builder for the removed item, when the item is already gone from `_items`?**
+The list has to keep drawing the row while it fades and shrinks. Since the data is already removed, the list cannot look it up again, so we pass a builder that draws the removed item one last time with the animation.
+
+**3. FadeThroughTransition or SharedAxisTransition: which one tells the user that two screens are next to each other in space? Where would you use each?**
+SharedAxisTransition. The screens slide along an axis, which feels like moving to a neighbour. I would use it for steps in an onboarding or a settings wizard. FadeThroughTransition is for screens that are not related spatially, like switching between bottom navigation tabs.

@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:motion_lab/demos/animated_list_demo.dart';
 import 'package:motion_lab/demos/explicit_demo.dart';
+import 'package:motion_lab/demos/hero_demo.dart';
 import 'package:motion_lab/demos/implicit_demo.dart';
 import 'package:motion_lab/demos/staggered_demo.dart';
 
@@ -61,6 +63,34 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.getSize(find.byType(Container)).width, 200);
+    });
+  });
+
+  group('Part 4 · Hero and list', () {
+    testWidgets('AnimatedList adds Item 4 and removes it again',
+        (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: AnimatedListDemo()));
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('Item 4'), findsOneWidget);
+
+      final row = find.widgetWithText(ListTile, 'Item 4');
+      await tester.tap(
+        find.descendant(of: row, matching: find.byIcon(Icons.delete)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Item 4'), findsNothing);
+    });
+
+    testWidgets('Hero flight opens the detail page for box-0', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: HeroDemo()));
+
+      await tester.tap(find.byType(Hero).first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('box-0'), findsOneWidget);
     });
   });
 }
