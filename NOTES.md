@@ -60,3 +60,43 @@ The list has to keep drawing the row while it fades and shrinks. Since the data 
 
 **3. FadeThroughTransition or SharedAxisTransition: which one tells the user that two screens are next to each other in space? Where would you use each?**
 SharedAxisTransition. The screens slide along an axis, which feels like moving to a neighbour. I would use it for steps in an onboarding or a settings wizard. FadeThroughTransition is for screens that are not related spatially, like switching between bottom navigation tabs.
+
+## Part 5 · Custom and designer-made animations
+
+**1. Remove `super(repaint: progress)` and run. What stops moving? Why does changing `shouldRepaint` to `true` not fix it?**
+The wave stops moving and just stays on the first frame. `shouldRepaint` is only asked when the widget gets a new painter object (a rebuild). The animation ticks never rebuild the widget, so nobody asks the painter anything. `repaint:` is what connects the painter to the controller.
+
+**2. Open your Lottie JSON and find `fr`, `ip` and `op`. Compute the length and compare with `composition.duration`.**
+`heart.json` has `fr = 30`, `ip = 0`, `op = 30`. Length = (op − ip) / fr = 30 / 30 = 1 second. `composition.duration` is also 1 second, so they match.
+
+**3. Name one thing a Rive state machine can do that a Lottie file cannot.**
+It has inputs (bool, number, trigger) and states with transitions, so the app can change what the animation does at runtime (for example, move to another state when a trigger fires). A Lottie file is just a timeline that you play, pause or reverse.
+
+**4. When is a CustomPainter a better choice than a Lottie file?**
+When the picture depends on data or theme at runtime (a progress ring, a chart, colours from the current theme), when you want a very small app size (the ring is a few lines, a Lottie file is a JSON asset), and when the shape is simple enough to paint directly.
+
+### Asset sources and licences
+
+- `assets/lottie/heart.json`: I wrote this file by hand (one heart shape layer with a scale animation, 30 fps, 30 frames). It is my own work, so there is no third party licence. I did not download anything from LottieFiles.
+- `assets/rive/vehicles.riv`: downloaded from `https://cdn.rive.app/animations/vehicles.riv`, the sample file used in the Rive Flutter docs/examples. I could not find an explicit licence for the file itself on that page; the `rive-flutter` repository that uses it is MIT licensed. **TODO before submitting: confirm the licence, or replace it with a file from the Rive community that has a stated licence and update this line.**
+
+---
+
+## Checkpoint questions
+
+**1. Trace one frame of the explicit demo.**
+The screen refresh calls the engine's frame callback, so `SchedulerBinding` runs its transient callbacks. The `Ticker` (created by `SingleTickerProviderStateMixin` in `explicit_demo.dart` when the controller is built with `vsync: this`) gets called with the elapsed time. It calls the `AnimationController` (`explicit_demo.dart`), which turns the time into a linear value from 0 to 1 and notifies its listeners. The `CurvedAnimation` (`explicit_demo.dart`) wraps the controller and applies `Curves.easeInOut`. `RotationTransition` (framework, created in `build` of `explicit_demo.dart`) listens to that animation, marks itself dirty, and rebuilds its internal `Transform` / render object. The `RenderTransform` render object paints the `FlutterLogo` rotated by the new value.
+
+**2. Implicit or explicit?**
+- Implicit: `implicit_demo.dart` (`AnimatedContainer`). I only change a value in `setState` and do not need to control the timeline, so implicit is shortest and cleanest.
+- Explicit: `explicit_demo.dart` (`AnimationController`). I need Forward, Reverse, Repeat, Stop and a slider to scrub, which only a controller gives me.
+I would switch from implicit to explicit when I need to repeat, stop in the middle, scrub, or sync several animations. I would go back to implicit when a controller only does a simple one-way change.
+
+**3. What does a Tween decide and what does a Curve decide?**
+A Tween decides which values (begin to end). A Curve decides how fast time turns into progress. For `Tween<double>(begin: 100, end: 200)` at half the duration, `Curves.linear` gives 150. `Curves.easeIn` starts slowly, so at half time the progress is below 0.5 and the value is smaller than 150.
+
+**4. What does a Hero need and what does AnimatedList need?**
+A Hero needs the same `tag` on both routes. If the tag is missing or different, there is no flight and the page just changes. If two heroes on one route share a tag, Flutter throws an error. An AnimatedList needs the `GlobalKey` and to be told about each change with the same index as the data. If I forget to call `insertItem` / `removeItem`, the list shows the wrong items or throws a range error.
+
+**5. Why dispose and why `vsync`?**
+A controller owns a ticker. If I do not dispose it, the ticker keeps running after the State is gone, which throws "disposed with an active Ticker" in debug and leaks memory in release. `vsync` ties the ticker to the screen: it is muted when the screen is not visible, so a hidden animation does not waste battery or frames.
