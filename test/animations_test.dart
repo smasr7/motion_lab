@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:motion_lab/demos/explicit_demo.dart';
 import 'package:motion_lab/demos/implicit_demo.dart';
+import 'package:motion_lab/demos/staggered_demo.dart';
 
 void main() {
   group('Part 2 · Implicit and tween', () {
@@ -37,6 +39,28 @@ void main() {
         ),
       );
       expect(fade.opacity.value, 1.0);
+    });
+  });
+
+  group('Part 3 · Explicit and staggered', () {
+    testWidgets('ExplicitDemo shows 50 % halfway through Forward',
+        (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: ExplicitDemo()));
+
+      await tester.tap(find.text('Forward'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('50 %'), findsOneWidget);
+    });
+
+    testWidgets('StaggeredDemo container finishes at 200 wide', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: StaggeredDemo()));
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+
+      expect(tester.getSize(find.byType(Container)).width, 200);
     });
   });
 }

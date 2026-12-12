@@ -29,3 +29,20 @@ It smoothly turns around in place from whatever size and colour it had at the mo
 
 **3. Which curve in T6 makes the logo go past its end point and come back? Is it still a tween between two values?**
 `Curves.elasticOut` pushes the curve output past `1.0` (and slightly below `0.0` in reverse) before settling back to the target. Yes, it is still a tween between two values—the `Tween` simply evaluates `begin + (end - begin) * t`, and when the curve returns `t > 1.0`, the tween extrapolates past `end`.
+
+## Part 3 · Explicit, staggered and physics animations
+
+**1. Press Repeat, comment out `_controller.dispose()` and go back to the home list. What error appears in the console, and which line of yours causes it?**
+Flutter throws a `FlutterError`:
+`_ExplicitDemoState was disposed with an active Ticker. _ExplicitDemoState created a Ticker via its SingleTickerProviderStateMixin, but at the time dispose() was called on the mixin, that Ticker was still active.`
+The error points to the `AnimationController(vsync: this, ...)` line that created the ticker without disposing it in `dispose()`.
+
+**2. Change `damping: 12` to `damping: 30`. Describe the difference. Critical damping is $2 \times \sqrt{\text{stiffness} \times \text{mass}}$: which value of damping gives no overshoot at all?**
+With `damping: 12`, the card is underdamped—it overshoots the center and oscillates a couple of times before settling. With `damping: 30`, it is overdamped and slides back smoothly without bouncing past the center.
+For `mass = 1` and `stiffness = 180`, critical damping is $2 \times \sqrt{180 \times 1} \approx 26.83$, so any damping $\ge 26.83$ (such as `26.84` or `27`) gives no overshoot at all.
+
+**3. Which two parts of the staggered animation run at the same time? Change the intervals so every part runs strictly after the previous one.**
+In the sample, `_width` (`0.25..0.60`) overlaps with `_radius` (`0.50..0.80`) between `0.50` and `0.60`, and `_radius` (`0.50..0.80`) also overlaps with `_color` (`0.75..1.0`) between `0.75` and `0.80`. To make all four run strictly back-to-back with no overlap, use `Interval(0.0, 0.25)`, `Interval(0.25, 0.50)`, `Interval(0.50, 0.75)`, and `Interval(0.75, 1.0)`.
+
+**4. Why does the sample use `AnimatedBuilder` and not `setState` inside an `addListener`? What is rebuilt in each case?**
+Calling `setState` inside `addListener` marks the entire `_StaggeredDemoState` dirty, rebuilding the whole `Scaffold`, `AppBar`, and `FloatingActionButton` on every single frame (60–120 times per second). `AnimatedBuilder` listens to the controller itself and only rebuilds its own small `builder` subtree, leaving the rest of the screen untouched.
