@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
+import 'package:material_ui/material_ui.dart';
 
 import 'demos/animated_list_demo.dart';
 import 'demos/custom_demo.dart';
@@ -11,8 +12,13 @@ import 'demos/physics_demo.dart';
 import 'demos/precanned_demo.dart';
 import 'demos/staggered_demo.dart';
 import 'demos/tween_demo.dart';
+import 'firebase_options.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   timeDilation = 1.0; // try 5.0: everything runs 5x slower
   runApp(const MotionLabApp());
 }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "624802923063",
+    "project_id": "motion-lab-smasr7-cf5c1",
+    "storage_bucket": "motion-lab-smasr7-cf5c1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:624802923063:android:50011e93c265c4301175b2",
+        "android_client_info": {
+          "package_name": "com.example.motion_lab"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD56MOlDNuBp5HWuFw7p2lxykpGR4-D9Vg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
